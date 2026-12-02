@@ -22,6 +22,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective", meta = (MultiLine = true))
 	FText Description;
 
+	// Increment when changes to this mission make old checkpoints incompatible.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective|Checkpoints", meta = (ClampMin = "1"))
+	int32 CheckpointVersion = 1;
+
 	// Tasks run in the order authored here.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
 	TArray<FObjectiveTaskDefinition> Tasks;

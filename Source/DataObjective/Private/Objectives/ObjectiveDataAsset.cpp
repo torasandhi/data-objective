@@ -16,6 +16,12 @@ bool UObjectiveDataAsset::ValidateDefinition(FString& OutError) const
 		return false;
 	}
 
+	if (CheckpointVersion < 1)
+	{
+		OutError = TEXT("The checkpoint version must be positive.");
+		return false;
+	}
+
 	TSet<const UObjectiveEventChannel*> UniqueChannels;
 	for (const UObjectiveEventChannel* Channel : EventChannels)
 	{
@@ -38,6 +44,12 @@ bool UObjectiveDataAsset::ValidateDefinition(FString& OutError) const
 		}
 		TaskIds.Add(Task.TaskId);
 
+		if (Task.ConditionMode != EObjectiveConditionMode::All && Task.ConditionMode != EObjectiveConditionMode::Any)
+		{
+			OutError = FString::Printf(TEXT("Task '%s' needs a valid condition mode."), *Task.TaskId.ToString());
+			return false;
+		}
+
 		TSet<FName> ConditionIds;
 		for (const FObjectiveConditionDefinition& Condition : Task.Conditions)
 		{
@@ -49,6 +61,12 @@ bool UObjectiveDataAsset::ValidateDefinition(FString& OutError) const
 				return false;
 			}
 			ConditionIds.Add(Condition.ConditionId);
+
+			if (Condition.ValueType != EObjectiveValueType::Integer && Condition.ValueType != EObjectiveValueType::Boolean)
+			{
+				OutError = FString::Printf(TEXT("Condition '%s' needs a valid value type."), *Condition.ConditionId.ToString());
+				return false;
+			}
 
 			if (Condition.ValueType == EObjectiveValueType::Integer && Condition.TargetInteger < 1)
 			{
